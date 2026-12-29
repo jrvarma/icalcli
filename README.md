@@ -84,6 +84,8 @@ backend_interface = ICSInterface("/path/to/ics-file")
 
 ```
 
+Note: If the specified file `/path/to/ics-file` does not exist, the user will be asked whether it should be created (with an empty calendar). If the user does not allow this, the program aborts.
+
 #### Example configuration for multiple readonly file_backend
 
 ```
@@ -92,6 +94,8 @@ from icalcli import ICSInterface
 backend_interface = ICSInterface(["/path/to/ics-file-1", "/path/to/ics-file-2"])
 
 ```
+Note: If any of the specified files does not exist, the program aborts (since multiple files are always opened readonly, missing files cannot be created.
+
 
 #### Example configuration for etesync_backend (etesync 1.0)
 

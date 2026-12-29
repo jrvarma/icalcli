@@ -1,11 +1,12 @@
 from __future__ import absolute_import
 import argparse
-import icalcli
+# import icalcli
 from icalcli import utils
 from icalcli.printer import valid_color_name
 import copy as _copy
 from os.path import expanduser
 from sys import stdout
+import importlib.metadata
 
 OUTPUTS = {'l': 'location', 'e': 'end', 'a': 'alarms',
            'd': 'description', 'f': 'freebusy', 'u': 'uid'}
@@ -173,7 +174,8 @@ def get_argument_parser(initial=True):
 
         parser.add_argument(
             "--version", action="version", version="%%(prog)s %s (%s)" %
-            (icalcli.__version__, icalcli.__author__))
+            (importlib.metadata.version("icalcli"),
+             importlib.metadata.metadata("icalcli")['Author']))
 
         parser.add_argument(
             "-i", "--interactive", action="store_true", default=False,

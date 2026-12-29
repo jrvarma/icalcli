@@ -56,8 +56,7 @@ class EtebaseCRUD:
         self.cache_file = cache_file
         self.load_cache()
         self.sync(silent)
-        print("Reading all events")
-        self.get_all_events()
+        # self.get_all_events()
 
     def create_event(self, event, event_uid):
         """Create event
@@ -127,6 +126,7 @@ class EtebaseCRUD:
         -------
         List of iCalendar files (as strings)
         """
+        print("Reading all events")
         self.event_uid_to_item_uid = {
             e.meta['name']: e.uid for e in self.items.values()}
         self.raw_events = [e.content.decode()
@@ -161,6 +161,7 @@ class EtebaseCRUD:
         if done:
             silent or print("Syncing completed.")
             self.save_cache()
+            self.get_all_events()
         else:
             print("Syncing with server failed after 5 attempts")
         return

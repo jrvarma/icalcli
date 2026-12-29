@@ -3,6 +3,18 @@ from tempfile import NamedTemporaryFile
 from pathlib import Path
 
 
+def decode_if_bytes(string_or_bytes):
+    # Version 7 of iCalendar made a breaking change
+    # The return type of text properties was changed from bytes to string
+    # To work with both old and new versions of iCalendar and to guard
+    # against any future change in the return value of calendar.to_ical()
+    # which still returns bytes, we apply decode only after confirming that
+    # the value is bytes
+    if isinstance(string_or_bytes, bytes):
+        return string_or_bytes.decode()
+    return string_or_bytes
+
+
 class ICSInterface:
     def __init__(self, filename, backup=False):
         r"""Initialize ICSInterface
@@ -16,6 +28,14 @@ class ICSInterface:
             self.filepaths = [Path(f).resolve() for f in filename]
             self.readonly = True
         else:
+            if not Path(filename).exists():
+                response = input(
+                    f"Input file {filename} does not exist. Create y/n? ")
+                if response and response[0].lower() == 'y':
+                    with open(filename, 'w') as fp:
+                        fp.write(Calendar().to_ical().decode())
+                else:
+                    raise Exception(f"Input file {filename} does not exist.")
             self.filepaths = [Path(filename).resolve()]
             self.readonly = False
         self.backup = backup
@@ -39,18 +59,18 @@ class ICSInterface:
             events = [ev for ev in cal.walk('VEVENT') if check_event(ev)]
             self.events += events
             for ev in events:
-                uid = ev.decoded('uid').decode()
+                uid = decode_if_bytes(ev.decoded('uid'))
                 if len(self.filepaths) > 1:
                     uid = f"File{filecount}:{uid}"
                 self.cache_events[uid] = ev
             filecount += 1
 
     def create_event(self, event, vtimezone=None):
-        uid = event.decoded('uid').decode()
+        uid = decode_if_bytes(event.decoded('uid'))
         self.cache_events[uid] = event
 
     def update_event(self, event, vtimezone=None):
-        uid = event.decoded('uid').decode()
+        uid = decode_if_bytes(event.decoded('uid'))
         self.cache_events[uid] = event
 
     def delete_event(self, uid):

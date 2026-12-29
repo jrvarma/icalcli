@@ -60,10 +60,10 @@ class EtebaseInterface (EtebaseCRUD):
         super(EtebaseInterface, self).__init__(
             user=user, server_url=server_url, password=password,
             calendar_uid=calendar_uid, cache_file=cache_file, silent=silent)
-        print("Parsing all events")
         self.all_events()
 
     def all_events(self):
+        print("Parsing all events")
         self.events = [Calendar.from_ical(ev).walk('VEVENT')[0]
                        for ev in self.raw_events]
 

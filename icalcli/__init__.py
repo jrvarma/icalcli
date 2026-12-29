@@ -1,11 +1,21 @@
-__program__ = 'icalcli'
-__version__ = 'v1.1.6'
-__author__ = 'Jayanth Varma (modified gcalcli by Eric Davis et al.)'
 from icalcli.icalcli import IcalendarInterface  # noqa F401
+
 try:
     from icalcli.etesync_backend.etesync_crud import EtesyncCRUD  # noqa F401
+except ImportError:
+    pass
+
+try:
     from icalcli.etesync_backend.etesync_interface import EtesyncInterface  # noqa F
+except ImportError:
+    pass
+
+try:
     from icalcli.etesync_backend.etebase_crud import EtebaseCRUD  # noqa F401
+except ImportError:
+    pass
+
+try:
     from icalcli.etesync_backend.etebase_interface import EtebaseInterface  # noqa F401
 except ImportError:
     pass

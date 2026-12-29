@@ -1,3 +1,8 @@
+# 1.1.7 released 2026-11-20
+Allowed file backend to be used with a non existent ICS file.
+
+Fixed some bugs in etebase backend
+
 # 1.1.6 released 2026-09-10
 Fixed a version mismatch in __init__.py
 
