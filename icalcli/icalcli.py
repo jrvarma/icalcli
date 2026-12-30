@@ -182,7 +182,7 @@ class IcalendarInterface:
             for event in self.events:
                 cal.add_component(event)
             ics_list += [cal.to_ical()]
-            self.calendar = Calendar.from_ical("".join(ics_list))
+            self.calendar = Calendar.from_ical(b"".join(ics_list))
             self.recurring_events = recurring_ical_events.of(
                 self.calendar, keep_recurrence_attributes=True)
 
