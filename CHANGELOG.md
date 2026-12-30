@@ -1,3 +1,6 @@
+# 1.1.9 released 2026-12-30
+Version bump
+
 # 1.1.8a released 2026-12-30
 Bugfix
 
