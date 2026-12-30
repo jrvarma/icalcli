@@ -16,7 +16,7 @@ readme = "README.md"
 dependencies = [
     "python-dateutil",
     "parsedatetime",
-    "icalendar",
+    "icalendar>=7.0.0",
     "recurring_ical_events"
 ]
 license = "MIT"

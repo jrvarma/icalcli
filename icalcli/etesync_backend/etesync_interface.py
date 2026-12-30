@@ -36,18 +36,6 @@ from icalendar import Calendar
 # No exception handling is done. That is left to the calling program.
 
 
-def decode_if_bytes(string_or_bytes):
-    # Version 7 of iCalendar made a breaking change
-    # The return type of text properties was changed from bytes to string
-    # To work with both old and new versions of iCalendar and to guard
-    # against any future change in the return value of calendar.to_ical()
-    # which still returns bytes, we apply decode only after confirming that
-    # the value is bytes
-    if isinstance(string_or_bytes, bytes):
-        return string_or_bytes.decode()
-    return string_or_bytes
-
-
 class EtesyncInterface (EtesyncCRUD):
     def __init__(self, email, userPassword, remoteUrl, uid, authToken,
                  cipher_key=None, silent=True):
@@ -87,7 +75,7 @@ class EtesyncInterface (EtesyncCRUD):
         ----------
         event : event to be added (iCalendar object)
         """
-        uid = decode_if_bytes(event.decoded('uid'))
+        uid = event.decoded('uid')
         ics = self.event_to_ics(event, vtimezone)
         EtesyncCRUD.update_event(self, ics, uid)
 
@@ -102,7 +90,7 @@ class EtesyncInterface (EtesyncCRUD):
         cal.add_component(event)
         if vtimezone:
             cal.add_component(vtimezone)
-        ics = decode_if_bytes(cal.to_ical())
+        ics = cal.to_ical()
         return ics
 
     def sync(self, vtimezone=None):

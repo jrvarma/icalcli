@@ -1,4 +1,10 @@
-# 1.1.7 released 2026-11-20
+# 1.1.8 released 2026-12-30
+
+* Fixed #16 file sync silently removes tasks, journal entries and calendar properties
+* Enforced icalendar >= 7.0.0 to avoid supporting old version
+* Fixed some bugs in etebase backend
+
+# 1.1.7 released 2026-12-29
 Allowed file backend to be used with a non existent ICS file.
 
 Fixed some bugs in etebase backend

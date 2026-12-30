@@ -3,18 +3,6 @@ from tempfile import NamedTemporaryFile
 from pathlib import Path
 
 
-def decode_if_bytes(string_or_bytes):
-    # Version 7 of iCalendar made a breaking change
-    # The return type of text properties was changed from bytes to string
-    # To work with both old and new versions of iCalendar and to guard
-    # against any future change in the return value of calendar.to_ical()
-    # which still returns bytes, we apply decode only after confirming that
-    # the value is bytes
-    if isinstance(string_or_bytes, bytes):
-        return string_or_bytes.decode()
-    return string_or_bytes
-
-
 class ICSInterface:
     def __init__(self, filename, backup=False):
         r"""Initialize ICSInterface
@@ -28,18 +16,9 @@ class ICSInterface:
             self.filepaths = [Path(f).resolve() for f in filename]
             self.readonly = True
         else:
-            if not Path(filename).exists():
-                response = input(
-                    f"Input file {filename} does not exist. Create y/n? ")
-                if response and response[0].lower() == 'y':
-                    with open(filename, 'w') as fp:
-                        fp.write(Calendar().to_ical().decode())
-                else:
-                    raise Exception(f"Input file {filename} does not exist.")
             self.filepaths = [Path(filename).resolve()]
             self.readonly = False
         self.backup = backup
-        self.ics = []
         self.all_events()
 
     def all_events(self):
@@ -54,23 +33,28 @@ class ICSInterface:
         self.cache_events = {}
         filecount = 0
         for path in self.filepaths:
-            with open(path, 'r') as fp:
-                cal = Calendar.from_ical(fp.read())
+            cal = Calendar.from_ical(path.read_text(encoding='utf-8'))
+            if not self.readonly:
+                self._calendar = cal
             events = [ev for ev in cal.walk('VEVENT') if check_event(ev)]
             self.events += events
             for ev in events:
-                uid = decode_if_bytes(ev.decoded('uid'))
+                uid = ev.decoded('uid')
                 if len(self.filepaths) > 1:
                     uid = f"File{filecount}:{uid}"
                 self.cache_events[uid] = ev
             filecount += 1
+        # As in check_duplicate_uids(), a UID-keyed cache can't write back
+        # multiple occurrences of the same event without losing data.
+        if len(self.cache_events) < len(self.events):
+            self.readonly = True
 
     def create_event(self, event, vtimezone=None):
-        uid = decode_if_bytes(event.decoded('uid'))
+        uid = event.decoded('uid')
         self.cache_events[uid] = event
 
     def update_event(self, event, vtimezone=None):
-        uid = decode_if_bytes(event.decoded('uid'))
+        uid = event.decoded('uid')
         self.cache_events[uid] = event
 
     def delete_event(self, uid):
@@ -79,19 +63,28 @@ class ICSInterface:
     def sync(self, vtimezone=None):
         if self.readonly:
             return
-        if self.backup:
-            with NamedTemporaryFile(mode='w',
-                                    suffix=self.filepaths[0].suffix,
-                                    prefix=self.filepaths[0].name,
-                                    dir=self.filepaths[0].parent,
-                                    delete=False) as fp:
-                fp.write(self.ics)
-        cal = Calendar()
+        # Only the events loaded into the cache are managed by this backend.
+        cal = self._calendar
+        cal.subcomponents = [
+            component for component in cal.subcomponents
+            if component.name != 'VEVENT' or component.errors
+        ]
+        if vtimezone:
+            cal.subcomponents = [
+                component for component in cal.subcomponents
+                if component.name != 'VTIMEZONE'
+                or component.get('tzid') != vtimezone['tzid']
+            ]
+            cal.add_component(vtimezone)
         for event in self.cache_events.values():
             cal.add_component(event)
-        if vtimezone:
-            cal.add_component(vtimezone)
-        self.ics = cal.to_ical().decode()
-        with open(self.filepaths[0], 'w') as fp:
-            fp.write(self.ics)
+
+        path = self.filepaths[0]
+        data = cal.to_ical()
+        if self.backup:
+            with NamedTemporaryFile(mode='wb', suffix=path.suffix,
+                                    prefix=path.name, dir=path.parent,
+                                    delete=False) as fp:
+                fp.write(path.read_bytes())
+        path.write_bytes(data)
         self.all_events()

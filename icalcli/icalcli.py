@@ -72,27 +72,15 @@ NON_RECURRING_EVENTS = 2
 ORIGINAL_OF_RECURRING_EVENTS = 3
 
 
-def decode_if_bytes(string_or_bytes):
-    # Version 7 of iCalendar made a breaking change
-    # The return type of text properties was changed from bytes to string
-    # To work with both old and new versions of iCalendar and to guard
-    # against any future change in the return value of calendar.to_ical()
-    # which still returns bytes, we apply decode only after confirming that
-    # the value is bytes
-    if isinstance(string_or_bytes, bytes):
-        return string_or_bytes.decode()
-    return string_or_bytes
-
-
 def safe_decode(x, field):
     try:
         result = x.decoded(field)
     except:  # noqa: E722
         print("iCalendar error:", x.errors)
         print("iCalendar could not decode {:} field of \n{:}".format(
-            field, decode_if_bytes(x.to_ical())))
+            field, x.to_ical()))
         raise
-    return decode_if_bytes(result)
+    return result
 
 
 Event.Decoded = safe_decode
@@ -193,7 +181,7 @@ class IcalendarInterface:
             ics_list = []
             for event in self.events:
                 cal.add_component(event)
-            ics_list += [decode_if_bytes(cal.to_ical())]
+            ics_list += [cal.to_ical()]
             self.calendar = Calendar.from_ical("".join(ics_list))
             self.recurring_events = recurring_ical_events.of(
                 self.calendar, keep_recurrence_attributes=True)
@@ -1059,7 +1047,7 @@ class IcalendarInterface:
         elif event.decoded(field, None) is None:
             pat_match = False
         else:
-            s = decode_if_bytes(event[field].to_ical())
+            s = event[field].to_ical()
             pat_match = (
                 re.search(pattern, s, flags=flags) is not None)
         return date_in_range and pat_match
@@ -1417,7 +1405,7 @@ class IcalendarInterface:
                 for event in event_list:
                     self.iterate_events(None, [event], print_count=False,
                                         ev_type=ev_type)
-                    self.printer.msg(decode_if_bytes(event.to_ical()) + '\n')
+                    self.printer.msg(event.to_ical() + '\n')
                     if ev_type == ORIGINAL_OF_RECURRING_EVENTS:
                         self.printer.msg(warn_recur)
                     args = self.read_edit_args()
@@ -1468,7 +1456,7 @@ class IcalendarInterface:
             summary = args.summary
         if original:
             # simulate old = original.deepcopy()
-            old = Calendar.from_ical(decode_if_bytes(original.to_ical()))
+            old = Calendar.from_ical(original.to_ical())
             uid = old.Decoded('uid')
             old_start = self.display_timezone(old.Decoded('dtstart'))
             old_duration = (
@@ -1560,7 +1548,7 @@ class IcalendarInterface:
             event = old
         else:
             s = re.sub(r'BEGIN:VALARM.*END:VALARM\s*', '',
-                       decode_if_bytes(old.to_ical()), flags=re.DOTALL)
+                       old.to_ical(), flags=re.DOTALL)
             event = Calendar.from_ical(s)
 
         def add_or_change(event, field, value):
@@ -1601,7 +1589,7 @@ class IcalendarInterface:
         if not args.no_prompt:
             self.printer.msg("{:} Event Details\n".format(
                 "Edited" if old else "New"))
-            self.printer.msg(decode_if_bytes(event.to_ical()))
+            self.printer.msg(event.to_ical())
             if is_recurring_event:
                 self.preview_recurring_event(event)
             else:
@@ -1642,7 +1630,7 @@ class IcalendarInterface:
         if event.errors:
             self.printer.err_msg("iCalendar could not parse raw ICS")
             raise Exception(str(event.errors))
-        out = decode_if_bytes(event.to_ical())
+        out = event.to_ical()
 
         def lines(s):
             return ("\n".join(s.splitlines())).splitlines(keepends=True)

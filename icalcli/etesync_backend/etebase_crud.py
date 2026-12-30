@@ -55,7 +55,7 @@ class EtebaseCRUD:
         self.raw_events = []
         self.cache_file = cache_file
         self.load_cache()
-        self.sync(silent)
+        self.sync_with_server(silent)
         # self.get_all_events()
 
     def create_event(self, event, event_uid):
@@ -132,7 +132,7 @@ class EtebaseCRUD:
         self.raw_events = [e.content.decode()
                            for e in self.items.values() if not e.deleted]
 
-    def sync(self, silent=False):
+    def sync_with_server(self, silent=False):
         """Initialize
 
         Parameters
