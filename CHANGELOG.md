@@ -1,3 +1,6 @@
+# 1.1.8a released 2026-12-30
+Bugfix
+
 # 1.1.8 released 2026-12-30
 
 * Fixed #16 file sync silently removes tasks, journal entries and calendar properties
