@@ -16,6 +16,14 @@ class ICSInterface:
             self.filepaths = [Path(f).resolve() for f in filename]
             self.readonly = True
         else:
+            if not Path(filename).exists():
+                response = input(
+                    f"Input file {filename} does not exist. Create y/n? ")
+                if response and response[0].lower() == 'y':
+                    with open(filename, 'w') as fp:
+                        fp.write(Calendar().to_ical().decode())
+                else:
+                    raise Exception(f"Input file {filename} does not exist.")
             self.filepaths = [Path(filename).resolve()]
             self.readonly = False
         self.backup = backup

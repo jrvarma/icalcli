@@ -1,11 +1,8 @@
-# 1.1.9 released 2026-12-30
+# 1.1.12 released 2027-01-01
+Fixed regression from 1.1.7
+
+# 1.1.9, 1.1.10, 1.1.11 released 2026-12-30
 Version bump and bugfix
-
-# 1.1.9 released 2026-12-30
-Version bump
-
-# 1.1.8a released 2026-12-30
-Bugfix
 
 # 1.1.8 released 2026-12-30
 
