@@ -1047,7 +1047,7 @@ class IcalendarInterface:
         elif event.decoded(field, None) is None:
             pat_match = False
         else:
-            s = event[field].to_ical()
+            s = event.decoded(field)
             pat_match = (
                 re.search(pattern, s, flags=flags) is not None)
         return date_in_range and pat_match
@@ -1405,7 +1405,7 @@ class IcalendarInterface:
                 for event in event_list:
                     self.iterate_events(None, [event], print_count=False,
                                         ev_type=ev_type)
-                    self.printer.msg(event.to_ical() + '\n')
+                    self.printer.msg(event.to_ical().decode() + '\n')
                     if ev_type == ORIGINAL_OF_RECURRING_EVENTS:
                         self.printer.msg(warn_recur)
                     args = self.read_edit_args()
@@ -1589,7 +1589,7 @@ class IcalendarInterface:
         if not args.no_prompt:
             self.printer.msg("{:} Event Details\n".format(
                 "Edited" if old else "New"))
-            self.printer.msg(event.to_ical())
+            self.printer.msg(event.to_ical().decode())
             if is_recurring_event:
                 self.preview_recurring_event(event)
             else:
@@ -1630,7 +1630,7 @@ class IcalendarInterface:
         if event.errors:
             self.printer.err_msg("iCalendar could not parse raw ICS")
             raise Exception(str(event.errors))
-        out = event.to_ical()
+        out = event.to_ical().decode()
 
         def lines(s):
             return ("\n".join(s.splitlines())).splitlines(keepends=True)
